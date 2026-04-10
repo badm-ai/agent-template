@@ -1,0 +1,44 @@
+name: Deploy to Render
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy Agent
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Test agent
+        run: |
+          python -c "from agent import choose_action; \
+          obs = {'legal_actions': ['check', 'bet'], 'own_card': 'K', 'pot': 2, 'history': []}; \
+          action = choose_action(obs); \
+          assert action in obs['legal_actions'], f'Illegal action: {action}'; \
+          print(f'✓ Agent test passed: {action}')"
+
+      - name: Deploy notification
+        run: |
+          echo "Deployment complete!"
+          echo "Once you connect this repo to Render, it will auto-deploy on every push."
+          echo ""
+          echo "Setup instructions:"
+          echo "1. Go to https://render.com"
+          echo "2. Create new Web Service"
+          echo "3. Connect this GitHub repository"
+          echo "4. Render will auto-detect Dockerfile and deploy"
+          echo ""
+          echo "Your agent will be available at: https://YOUR-SERVICE.onrender.com"
